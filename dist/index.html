@@ -74,8 +74,8 @@ img{width:100%;aspect-ratio:1.78;object-fit:cover;border-radius:16px;display:blo
 #tiles i{display:flex;height:8px;border-radius:8px;overflow:hidden;margin:6px 3px 4px}
 #tiles b{flex:1}
 body:has(#gallery[open]){overflow:hidden}
-@media(max-width:740px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:540px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px 4px}#gallery .top{padding:16px 16px 10px}#filters{padding:0 16px 12px}#filters button{padding:6px 10px}#tiles span{font:var(--caption)}}
+@media(max-width:740px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#tiles{padding:12px;gap:8px 4px}#gallery .top{padding:16px 16px 10px}#filters{padding:0 16px 12px}#filters button{padding:6px 10px}#tiles span{font:var(--caption)}}
 section{margin:24px 0 10px}
 .countPicker{position:relative;margin:4px 4px 4px 12px;color-scheme:light}
 #count{min-width:80px;justify-content:space-between;gap:14px;border-radius:var(--pill)}
@@ -169,7 +169,7 @@ output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background
 <div class=top><div><h2 id=libraryTitle>Image library</h2><p>Choose an illustration to use its colours. This starts a new history.</p></div><button aria-label="Close library" onclick="document.getElementById('gallery').close()"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id=filters role=group aria-label="Filter by colour"></div><div id=tiles></div>
 </dialog>
-<dialog id=help><h2>How it works</h2><p>Open Library to choose one of 31 illustrations, or drop, paste or upload your own image. Strata groups similar pixels and estimates each colour’s share. Select a swatch to copy its HEX code.</p><p>Choose <strong>16:9 Wallpaper</strong> for a 1920 × 1080 image or <strong>Gem</strong> for a transparent cutout. Select <strong>Generate New</strong> to try another pattern with the same colours.</p><p>Use <strong>Amount</strong> to adjust the density. <strong>Shuffle effects</strong> moves the details without changing the pattern. Select <strong>Off</strong> to remove effects from both PNG exports.</p><p><strong>History</strong> keeps the last 10 shapes until you reload or replace the image. Selecting a thumbnail restores its pattern, format and colour count with your current effects.</p><button class=main onclick="help.close()">Got it</button></dialog>
+<dialog id=help><h2>How it works</h2><p>Open Library to choose one of 32 illustrations, or drop, paste or upload your own image. Strata groups similar pixels and estimates each colour’s share. Select a swatch to copy its HEX code.</p><p>Choose <strong>16:9 Wallpaper</strong> for a 1920 × 1080 image or <strong>Gem</strong> for a transparent cutout. Select <strong>Generate New</strong> to try another pattern with the same colours.</p><p>Use <strong>Amount</strong> to adjust the density. <strong>Shuffle effects</strong> moves the details without changing the pattern. Select <strong>Off</strong> to remove effects from both PNG exports.</p><p><strong>History</strong> keeps the last 10 shapes until you reload or replace the image. Selecting a thumbnail restores its pattern, format and colour count with your current effects.</p><button class=main onclick="help.close()">Got it</button></dialog>
 <dialog id=savebox><h2 id=exportTitle>Export specimen</h2><p>Keep the artwork or take the colours into your next project.</p><button class=main id=artwork><span id=artLabel>Wallpaper PNG · 1920 × 1080</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button><button id=card>Palette with HEX codes<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button><button id=css>Copy CSS variables<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button><button onclick="savebox.close()">Close</button></dialog><output id=msg></output>
 <script>
 const $=id=>document.getElementById(id),pic=$('photo'),cv=$('rock'),ctx=cv.getContext('2d'),sample='lake.jpg';
@@ -610,7 +610,7 @@ const illustrations=[
  ['Meadow frog','Green'],['Star lake','Dark'],['Amethyst','Dark'],['Glacier blue','Blue'],
  ['Cherry mist','Pastel'],['Lilac moon','Pastel'],['Silver peaks','Earth'],['Pearl shore','Earth'],
  ['Golden crescent','Dark'],['Twilight caps','Dark'],['Northern lights','Green'],['Candy tide','Pastel'],
- ['Rain heron','Blue'],['Woodland fawn','Earth']
+ ['Rain heron','Blue'],['Woodland fawn','Earth'],['Sunset cat','Warm']
 ];
 const sampleIndex=illustrations.push(['Lake cat','Green'])-1;
 const assets=illustrations.map((_,i)=>i===sampleIndex?sample:'gallery/'+i+'.jpg');
@@ -620,7 +620,7 @@ function buildGallery(){
  const cards=[];
  const filters=['All','Green','Blue','Warm','Pastel','Earth','Dark'].map((group,i)=>{
    const b=document.createElement('button');
-   b.textContent=i?group:'All '+illustrations.length;
+   b.textContent=group;
    b.setAttribute('aria-pressed',!i);
    b.onclick=()=>{
      filters.forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -629,7 +629,7 @@ function buildGallery(){
    };
    $('filters').append(b);return b;
  });
- for(const index of [sampleIndex,10,1,21,11,24,7,16,5,12,23,4,13,26,2,20,14,29,18,3,15,0,19,25,6,28,8,17,27,22,9]){
+ for(const index of [sampleIndex,10,1,21,11,24,7,16,5,12,23,4,13,26,2,20,14,29,18,3,15,0,19,25,6,28,8,17,27,22,9,30]){
    const [title,group]=illustrations[index];
    const button=document.createElement('button'),image=new Image(),label=document.createElement('span'),strip=document.createElement('i');
    image.alt='';label.textContent=title;button.dataset.group=group;button.dataset.index=index;

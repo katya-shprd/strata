@@ -8,7 +8,7 @@ Turn a photo into a colour palette, a desktop wallpaper or a transparent gem. St
 
 ## Try it
 
-1. Drop or paste a photo, choose a file, or start with one of 31 AI-generated illustrations. Choose Lake cat to return to the original sample.
+1. Drop or paste a photo, choose a file, or start with one of 32 AI-generated illustrations. Choose Lake cat to return to the original sample.
 2. Extract three to eight colours. Click a swatch to copy its HEX value.
 3. Switch between Marble, Crystal and Agate. Generate New changes the pattern. Shuffle effects moves the details independently.
 4. Revisit up to ten variations for the current image in History. Export a 1920 × 1080 wallpaper, a transparent gem or the palette.
