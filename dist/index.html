@@ -134,7 +134,7 @@ output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background
  .sw{grid-template-columns:20% 1fr auto auto}
 }
 @media(max-width:760px){
- header{height:72px}header nav{gap:0}header button,footer button{padding:8px}
+ header{height:72px}header nav{gap:0}header button{padding:8px}
  main{display:flex;flex-direction:column;gap:18px;margin:20px 0}
  aside{display:contents}article{order:2;padding:14px 0}.palette{order:3}section{margin-top:0}
  img{aspect-ratio:2.6;object-position:50% 63%}p{margin:5px 0 12px}
@@ -164,7 +164,7 @@ output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background
 <label class=density>Amount<input type=range min=10 max=200 step=5 value=100 id=amount><span id=amountText>100%</span></label>
 <div class=actions><button class=main id=shuffle>Generate New<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5v6h-6M21 11a9 9 0 1 0-2 6.7"/></svg></button><button id=past aria-expanded="false" aria-controls=recent>History <span id=serial></span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
 <div id=recent hidden><small>Recent shapes · last 10</small><div id=versions></div></div></div></div></article></main>
-<footer><span>Images stay on your device.</span><button id=reset>Restore sample</button></footer>
+<footer><span>Images stay on your device.</span><span>© 2026 Strata</span></footer>
 <dialog id=gallery aria-labelledby=libraryTitle>
 <div class=top><div><h2 id=libraryTitle>Image library</h2><p>Choose an illustration to use its colours. This starts a new history.</p></div><button aria-label="Close library" onclick="document.getElementById('gallery').close()"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id=filters role=group aria-label="Filter by colour"></div><div id=tiles></div>
@@ -661,7 +661,7 @@ library.onclick=e=>{
  if(e.target===library&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))library.close();
 };
 function resetSample(){currentArt=-1;pic.alt='White cat overlooking a misty mountain lake';pic.src=sample}
-pic.onload=()=>{recentShapes.length=0;latest=seed=sparkleSeed=1;toggleHistory(false);extract()};$('reset').onclick=resetSample;
+pic.onload=()=>{recentShapes.length=0;latest=seed=sparkleSeed=1;toggleHistory(false);extract()};
 function loadFile(file){if(!file)return;if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type))return tell('Try a JPEG, PNG, WebP or AVIF.');
  let reader=new FileReader();reader.onload=()=>{let image=new Image();image.onload=()=>{currentArt=-1;pic.alt='Selected image';pic.src=image.src};image.onerror=()=>tell('Unable to read image');image.src=reader.result};reader.readAsDataURL(file)}
 $('upload').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
