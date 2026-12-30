@@ -3,7 +3,6 @@
 <link rel="icon" href="/icon.svg"><meta property="og:image" content="https://strata-by-kate.pages.dev/preview.jpg">
 <style>
 footer{flex-wrap:wrap}
-footer a{color:var(--ink);text-underline-offset:4px;padding-block:10px}
 
 :root {
   --paper:#faf9f3; --surface:#fff; --ink:#193e35; --muted:#465f55;
@@ -165,7 +164,7 @@ output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background
 <label class=density>Amount<input type=range min=10 max=200 step=5 value=100 id=amount><span id=amountText>100%</span></label>
 <div class=actions><button class=main id=shuffle>Generate New<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5v6h-6M21 11a9 9 0 1 0-2 6.7"/></svg></button><button id=past aria-expanded="false" aria-controls=recent>History <span id=serial></span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
 <div id=recent hidden><small>Recent shapes · last 10</small><div id=versions></div></div></div></div></article></main>
-<footer><a href="https://kate-pov.pages.dev/#strata">← Ekaterina’s portfolio</a><span>Images stay on your device.</span><button id=reset>Restore sample</button></footer>
+<footer><span>Images stay on your device.</span><button id=reset>Restore sample</button></footer>
 <dialog id=gallery aria-labelledby=libraryTitle>
 <div class=top><div><h2 id=libraryTitle>Image library</h2><p>Choose an illustration to use its colours. This starts a new history.</p></div><button aria-label="Close library" onclick="document.getElementById('gallery').close()"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id=filters role=group aria-label="Filter by colour"></div><div id=tiles></div>
