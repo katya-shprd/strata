@@ -1,6 +1,6 @@
 # Strata
 
-[Try Strata](https://strata-studio-5pc.pages.dev/) · [Read the design case study](https://kate-pov.pages.dev/projects/strata/)
+[Try Strata](https://strata-by-kate.pages.dev/) · [Read the design case study](https://kate-pov.pages.dev/projects/strata/)
 
 Turn a photo into a colour palette, a desktop wallpaper or a transparent gem. Strata runs in your browser and keeps your photos on your device.
 
