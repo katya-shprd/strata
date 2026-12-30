@@ -1,0 +1,676 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Strata · Mineral wallpaper generator by Ekaterina Povarenko</title>
+<meta name="description" content="Turn a photo into a colour palette, mineral wallpaper or gem. A personal project by Ekaterina Povarenko.">
+<link rel="icon" href="/icon.svg"><meta property="og:image" content="https://strata-studio-5pc.pages.dev/preview.jpg">
+<style>
+footer{flex-wrap:wrap}
+footer a{color:var(--ink);text-underline-offset:4px;padding-block:10px}
+
+:root {
+  --paper:#faf9f3; --surface:#fff; --ink:#193e35; --muted:#465f55;
+  --action:#153f32; --hover:#275d49; --active:#103326; --on-action:#fff;
+  --line:#c3d0c6; --soft:#e1ece2; --focus:#336c55; --pill:999px;
+  --sans:Arial,Helvetica,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --brand:400 clamp(1.75rem,4vw,2.625rem)/1.1 Georgia,serif;
+  --heading:400 clamp(1.625rem,3vw,1.875rem)/1.17 Georgia,serif;
+  --body:400 1rem/1.5 var(--sans);
+  --control:500 .875rem/1.3 var(--sans);
+  --cta:600 .9375rem/1.25 var(--sans);
+  --caption:400 .8125rem/1.45 var(--sans);
+  --label:600 .75rem/1.4 var(--sans);
+  --value:400 .875rem/1.4 var(--mono);
+  --small-value:400 .8125rem/1.4 var(--mono);
+}
+*{box-sizing:border-box}
+[hidden],output:empty{display:none!important}
+body{margin:auto;width:min(1150px,92%);background:var(--paper);color:var(--ink);font:var(--body)}
+header,section,footer,button,nav,h1,#formats,.density,.actions,.sparkbar,#sparkles{display:flex;align-items:center}
+header,section,footer{justify-content:space-between}
+header{height:92px;border-bottom:1px solid var(--line)}
+h1,h2{margin:0;color:var(--ink)}
+h1{font:var(--brand);letter-spacing:-.045em;gap:12px}
+h1 svg{width:.9em;height:1em}
+h2{font:var(--heading);letter-spacing:-.03em}
+p{color:var(--muted);margin:8px 0 18px}
+nav{gap:14px}
+main{display:grid;grid-template-columns:30% 1fr;gap:4%;margin:36px 0}
+aside,article,.palette{min-width:0}
+footer{border-top:1px solid var(--line);padding:16px 0 28px;color:var(--muted);font:var(--caption);gap:8px}
+#countLabel,small{font:var(--label);text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+/* All labelled actions use text followed by a single trailing icon. */
+button{font:var(--control);color:var(--ink);background:none;border:0;cursor:pointer;gap:8px;justify-content:center;padding:10px 16px;min-height:42px;border-radius:var(--pill);font-variant-numeric:tabular-nums}
+button svg{flex-shrink:0}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+button.main{font:var(--cta);min-height:46px;padding:12px 20px;background:var(--action);color:var(--on-action);border:0;box-shadow:0 2px 5px #153f321a}
+button.main:hover{background:var(--hover);box-shadow:0 3px 8px #153f3229}
+button.main:active{background:var(--active);box-shadow:none}
+button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+#scatter,#past,#count,dialog button{border:1px solid var(--line);background:var(--surface)}
+#scatter:enabled:hover,#past:hover,#count:hover,dialog button:not(.main):hover,#count[aria-expanded=true],#past[aria-expanded=true]{background:var(--soft);border-color:var(--focus)}
+#count[aria-expanded=true] svg,#past[aria-expanded=true] svg{transform:rotate(180deg)}
+/* Image and extracted palette */
+.photo{position:relative}
+img{width:100%;aspect-ratio:1.78;object-fit:cover;border-radius:16px;display:block}
+.sources{display:flex;gap:8px;margin-top:10px}
+.sources button{flex:1;white-space:nowrap;gap:7px;padding:9px 5px;background:var(--surface);border:1px solid var(--line)}
+.sources button:hover{background:var(--soft)}
+@media(min-width:761px) and (max-width:980px){.sources button{font:var(--caption);gap:4px;padding-inline:3px}.sources svg{width:15px}}
+#gallery{width:min(920px,94%);padding:0;max-height:88dvh;overflow:hidden}
+#gallery[open]{display:flex;flex-direction:column}
+#gallery .top{padding:22px 24px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#gallery button{margin:0;width:auto}
+#gallery .top button{width:42px;padding:0;flex-shrink:0}
+#gallery p{font:var(--caption);margin:4px 0 0}
+#filters{display:flex;flex-wrap:wrap;gap:6px;padding:0 24px 14px;border-bottom:1px solid var(--line)}
+#filters button{min-height:34px;padding:6px 13px;font:var(--caption)}
+#filters button[aria-pressed=true]{background:var(--action);color:var(--on-action);border-color:var(--action)}
+#tiles{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(4,minmax(0,1fr));overflow-y:auto;overscroll-behavior:contain;gap:16px 12px;padding:18px 24px 24px}
+#tiles button{display:block;min-height:max-content;padding:4px;text-align:left;background:transparent;border:2px solid transparent;border-radius:15px;color:var(--ink);min-width:0}
+#tiles button:hover{background:var(--soft)}
+#tiles button[aria-pressed=true]{border-color:var(--action);background:var(--soft)}
+#tiles img{border-radius:9px;aspect-ratio:500/288;object-position:center}
+#tiles span{display:block;margin:7px 3px 4px;font:var(--control)}
+#tiles i{display:flex;height:8px;border-radius:8px;overflow:hidden;margin:6px 3px 4px}
+#tiles b{flex:1}
+body:has(#gallery[open]){overflow:hidden}
+@media(max-width:740px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:8px 4px}#gallery .top{padding:16px 16px 10px}#filters{padding:0 16px 12px}#filters button{padding:6px 10px}#tiles span{font:var(--caption)}}
+section{margin:24px 0 10px}
+.countPicker{position:relative;margin:4px 4px 4px 12px;color-scheme:light}
+#count{min-width:80px;justify-content:space-between;gap:14px;border-radius:var(--pill)}
+#countMenu,#recent{position:absolute;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #17382c22;z-index:5}
+#countMenu{top:calc(100% + 8px);right:0;width:90px;padding:5px;max-height:42vh;overflow:auto}
+#countMenu.above{top:auto;bottom:calc(100% + 8px)}
+#countMenu button{justify-content:space-between;width:100%;min-height:36px;padding:8px 12px}
+#countMenu button[aria-checked=true]{background:var(--soft);font-weight:600}
+#countMenu button[aria-checked=true]::after{content:'✓'}
+#countMenu button:focus-visible,#versions button:focus-visible{outline-offset:-3px}
+.sw{width:100%;display:grid;grid-template-columns:minmax(24px,27%) 1fr auto auto;text-align:left;border-radius:10px;padding:6px 4px;gap:clamp(6px,1vw,14px);font:var(--value)}
+.sw i{height:34px;border-radius:8px;border:1px solid #0001}
+.sw span,#amountText{font:var(--small-value);color:var(--muted)}
+/* Pattern, format and effect groups */
+article{background:radial-gradient(ellipse at 48% 42%,#fafbf1,#e6ecdf 90%);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:23px 0;position:relative}
+article nav,#formats,#sparkles{padding:4px;border-radius:var(--pill);gap:2px}
+#sparkles{background:#ffffffb8}
+article nav,#formats{background:var(--surface)}
+article nav button{min-height:40px;padding:10px 18px;font:var(--cta)}
+#formats{margin-top:8px}
+#formats button{min-height:32px;padding:7px 14px;font:var(--caption);color:var(--muted);gap:6px}
+#formats button svg{width:16px;height:11px}
+#formats button[aria-pressed=true]{background:#c9e2d0;color:var(--action);font-weight:600}
+#formats button[aria-pressed=false]:hover{background:#eff5ef;color:var(--ink)}
+#stage{position:relative;width:100%;max-width:100%;min-width:0;aspect-ratio:16/9;overflow:hidden;margin:18px 0;isolation:isolate}
+#stage canvas{display:block;position:absolute;inset:0;width:100%;max-width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stage canvas[data-wide=false]{filter:drop-shadow(0 10px 9px #17332135)}
+#formats button{font-weight:600}
+@media(prefers-reduced-motion:no-preference){
+ #modes button,#formats button,#sparkles button{transition:background-color .2s ease,color .2s ease}
+ #stage[aria-busy=true] #rock{opacity:.82;transition:opacity .22s ease}
+}
+.tools{display:grid;width:96%;justify-items:center;gap:12px}
+.sparkbar,.actions,.density{justify-content:center;gap:8px;flex-wrap:wrap}
+#sparkles,#scatter{min-height:48px}
+#sparkles{border:1px solid var(--line)}
+#sparkles button{padding:0;width:38px;min-height:38px}
+#sparkles button:last-child{width:44px}
+.density{gap:12px;width:100%;font:var(--control)}
+.density input{accent-color:var(--action);cursor:pointer;width:min(42%,230px);margin:0;height:26px}
+#amountText{width:4ch}
+.density:has(:disabled){opacity:.5}
+.actions{position:relative}
+#past{min-height:46px}
+#recent{bottom:calc(100% + 10px);right:50%;transform:translateX(50%);width:min(300px,82vw);padding:14px}
+#versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:min(45vh,340px);overflow:auto;margin-top:8px}
+#versions button{padding:5px;border-radius:10px;font:var(--small-value);gap:4px;min-width:0}
+#versions canvas{width:55%;min-width:0}
+/* Dialogs and feedback */
+dialog{border:none;background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(18px,5vw,30px);width:min(420px,92%)}
+dialog::backdrop{background:#09291f66}
+dialog button{width:100%;margin-top:10px}
+output{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--action);color:var(--on-action);padding:12px 20px;border-radius:var(--pill);pointer-events:none;font:var(--control)}
+@media(max-width:880px){
+ main{grid-template-columns:34% 1fr;gap:3%}
+ .sw{grid-template-columns:20% 1fr auto auto}
+}
+@media(max-width:760px){
+ header{height:72px}header nav{gap:0}header button,footer button{padding:8px}
+ main{display:flex;flex-direction:column;gap:18px;margin:20px 0}
+ aside{display:contents}article{order:2;padding:14px 0}.palette{order:3}section{margin-top:0}
+ img{aspect-ratio:2.6;object-position:50% 63%}p{margin:5px 0 12px}
+ .sw{grid-template-columns:27% 1fr auto auto}
+}
+@media(max-width:520px){
+ h1{gap:6px}.tools{gap:10px}button.main{padding:12px 14px}
+ #past{padding:10px;gap:5px}#sparkles button{width:36px}
+ article nav button{padding-inline:13px}#formats button{padding-inline:12px}
+}
+@media(max-width:380px){
+ header{height:auto;min-height:72px;flex-wrap:wrap}header button{padding:8px 6px}
+ button.main{padding:12px 10px;gap:5px}
+ .actions{gap:5px}#past{padding:9px 7px}
+ article nav button,#formats button{padding-inline:10px}
+}
+</style>
+<header><h1><svg width="37" height="40" viewBox="0 0 40 40" fill="currentColor"><path d="M1 17 10 5 27 1 39 10 29 15 13 13Z"/><path d="M1 20 13 16 29 18 39 13 37 22 26 26 12 23 3 26Z"/><path d="M4 29 12 26 26 29 36 25 29 35 15 39Z"/></svg>Strata</h1><nav><button onclick="help.showModal()">How it works</button><button id=exportBtn class=main onclick="savebox.showModal()">Export<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button></nav></header>
+<main><aside><div><h2>Unearth a palette</h2><p>Turn an image into a mineral wallpaper.</p><div class=photo><img id=photo alt="White cat overlooking a misty mountain lake"><div class=sources><button onclick="upload.click()">Upload image<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 16v5h16v-5"/></svg></button><button id=browse aria-haspopup=dialog>Library<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button></div></div><input hidden type=file id=upload accept="image/png,image/jpeg,image/webp,image/avif"></div>
+<div class=palette><section><label id=countLabel for=count>Extracted colours</label>
+<div class=countPicker id=picker>
+<button id=count value="6" aria-labelledby="countLabel countValue" aria-haspopup=menu aria-expanded=false aria-controls=countMenu><span id=countValue>6</span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+<div id=countMenu role=menu aria-labelledby=countLabel hidden></div></div></section><div id=list></div></div></aside>
+<article><nav id=modes><button aria-pressed=true>Marble</button><button aria-pressed=false>Crystal</button><button aria-pressed=false>Agate</button></nav><div id=formats role=group aria-label="Artwork format"><button id=wide aria-pressed=true>16:9 Wallpaper<svg width="20" height="13" viewBox="0 0 20 13" aria-hidden="true"><rect x="1" y="1.5" width="18" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button id=stone aria-pressed=false>Gem</button></div><div id=stage><canvas id=rock data-wide=true width=1920 height=1080 aria-label="Gem illustration of the extracted palette"></canvas></div><div class=tools>
+<div class=sparkbar><div id=sparkles role=group aria-label="Effects"></div>
+<button id=scatter title="Randomize effect placement">Shuffle effects<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-4-4 4 4-4 4"/></svg></button></div>
+<label class=density>Amount<input type=range min=10 max=200 step=5 value=100 id=amount><span id=amountText>100%</span></label>
+<div class=actions><button class=main id=shuffle>Generate New<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5v6h-6M21 11a9 9 0 1 0-2 6.7"/></svg></button><button id=past aria-expanded="false" aria-controls=recent>History <span id=serial></span><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button>
+<div id=recent hidden><small>Recent shapes · last 10</small><div id=versions></div></div></div></div></article></main>
+<footer><a href="https://kate-pov.pages.dev/#strata">← Ekaterina’s portfolio</a><span>Images stay on your device.</span><button id=reset>Restore sample</button></footer>
+<dialog id=gallery aria-labelledby=libraryTitle>
+<div class=top><div><h2 id=libraryTitle>Image library</h2><p>Choose an illustration to use its colours. This starts a new history.</p></div><button aria-label="Close library" onclick="document.getElementById('gallery').close()"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
+<div id=filters role=group aria-label="Filter by colour"></div><div id=tiles></div>
+</dialog>
+<dialog id=help><h2>How it works</h2><p>Open Library to choose one of 30 illustrations, or drop, paste or upload your own image. Strata groups similar pixels and estimates each colour’s share. Select a swatch to copy its HEX code.</p><p>Choose <strong>16:9 Wallpaper</strong> for a 1920 × 1080 image or <strong>Gem</strong> for a transparent cutout. Select <strong>Generate New</strong> to try another pattern with the same colours.</p><p>Use <strong>Amount</strong> to adjust the density. <strong>Shuffle effects</strong> moves the details without changing the pattern. Select <strong>Off</strong> to remove effects from both PNG exports.</p><p><strong>History</strong> keeps the last 10 shapes until you reload or replace the image. Selecting a thumbnail restores its pattern, format and colour count with your current effects.</p><button class=main onclick="help.close()">Got it</button></dialog>
+<dialog id=savebox><h2 id=exportTitle>Export specimen</h2><p>Keep the artwork or take the colours into your next project.</p><button class=main id=artwork><span id=artLabel>Wallpaper PNG · 1920 × 1080</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button><button id=card>Palette with HEX codes<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button><button id=css>Copy CSS variables<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg></button><button onclick="savebox.close()">Close</button></dialog><output id=msg></output>
+<script>
+const $=id=>document.getElementById(id),pic=$('photo'),cv=$('rock'),ctx=cv.getContext('2d'),sample='lake.jpg';
+let palette=[],mode=1,seed=1,timer;
+function tell(s){$('msg').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',2400)}
+async function copy(s){$('savebox').close();try{await navigator.clipboard.writeText(s);tell(s.startsWith('#')?s+' copied':'CSS copied')}catch{prompt('Copy this value',s)}}
+const trigger=$('count'),menu=$('countMenu');
+const counts=[3,4,5,6,7,8].map(n=>{
+ const b=document.createElement('button');
+ b.textContent=String(n);b.tabIndex=-1;
+ b.setAttribute('role','menuitemradio');
+ b.onclick=()=>{
+   closeCounts(true);
+   if(+trigger.value!==n){trigger.value=String(n);extract()}
+ };
+ menu.append(b);
+ return b;
+});
+function syncCount(){
+ $('countValue').textContent=trigger.value;
+ counts.forEach((b,i)=>b.setAttribute('aria-checked',i+3===+trigger.value));
+}
+function closeCounts(refocus=false){
+ menu.hidden=true;trigger.setAttribute('aria-expanded',false);
+ if(refocus)trigger.focus();
+}
+function openCounts(){
+ menu.hidden=false;trigger.setAttribute('aria-expanded',true);
+ const rect=trigger.getBoundingClientRect(),below=window.innerHeight-rect.bottom;
+ menu.classList.toggle('above',below<menu.offsetHeight+12&&rect.top>below);
+ counts[+trigger.value-3].focus();
+}
+trigger.onclick=()=>menu.hidden?openCounts():closeCounts(true);
+trigger.onkeydown=e=>{
+ if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();openCounts()}
+};
+menu.onkeydown=e=>{
+ const i=counts.indexOf(e.target);
+ if(e.key==='Escape'){e.preventDefault();closeCounts(true);return}
+ const next={ArrowDown:(i+1)%6,ArrowUp:(i+5)%6,Home:0,End:5}[e.key];
+ if(next!==undefined){e.preventDefault();counts[next].focus()}
+ if(/^[3-8]$/.test(e.key))counts[Number(e.key)-3].click();
+};
+document.addEventListener('pointerdown',e=>{if(!menu.hidden&&!$('picker').contains(e.target))closeCounts()});
+document.addEventListener('focusin',e=>{if(!menu.hidden&&!$('picker').contains(e.target))closeCounts()});
+syncCount();
+function coloursOf(image,count,size){
+ let palette=[];
+ const c=document.createElement('canvas'),g=c.getContext('2d');c.width=c.height=size;g.drawImage(image,0,0,size,size);
+ const data=g.getImageData(0,0,size,size).data,p=[];
+ for(let i=0;i<data.length;i+=4)if(data[i+3]>64)p.push([data[i],data[i+1],data[i+2]]);
+ if(!p.length)return [];
+ const dist=(a,b)=>a.reduce((s,v,j)=>s+(v-b[j])**2,0);
+ let centers=[p[0]],near=p.map(()=>Infinity);
+ while(centers.length<count){
+ let best=0;for(let i=0;i<p.length;i++){near[i]=Math.min(near[i],dist(p[i],centers.at(-1)));if(near[i]>near[best])best=i}
+ if(!near[best])break;centers.push(p[best])}
+ for(let step=0;step<14;step++){
+ let groups=centers.map(()=>[0,0,0,0]);
+ for(const x of p){let k=0,d=Infinity;centers.forEach((v,j)=>{let r=dist(x,v);if(r<d){d=r;k=j}});let a=groups[k];x.forEach((v,j)=>a[j]+=v);a[3]++}
+ palette=groups.filter(a=>a[3]).map(a=>({rgb:a.slice(0,3).map(v=>v/a[3]),share:a[3]/p.length}));centers=palette.map(x=>x.rgb)}
+ const light=a=>a.rgb.reduce((s,v)=>s+v,0);
+ return palette.sort((a,b)=>light(a)-light(b));
+}
+function extract(){
+ syncCount();
+ palette=coloursOf(pic,+$('count').value,120);
+ if(!palette.length){tell('No visible pixels. Try another image.');resetSample();return}
+ $('list').replaceChildren();
+ for(const a of palette){a.hex='#'+a.rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+ let b=document.createElement('button');b.className='sw';b.title='Copy '+a.hex;b.innerHTML='<i style="background:'+a.hex+'"></i>'+a.hex+'<span>'+(a.share*100).toFixed(1)+'%</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg>';b.onclick=()=>copy(a.hex);$('list').append(b)}
+ draw()
+}
+let wallpaper=true;
+const names=['Agate','Marble','Crystal'];
+const isWide=()=>wallpaper;
+$('wide').onclick=()=>{if(!wallpaper){wallpaper=true;draw()}};
+$('stone').onclick=()=>{if(wallpaper){wallpaper=false;draw()}};
+$('artwork').onclick=()=>download(cv,isWide()?names[mode].toLowerCase()+'-1920x1080':'specimen');
+// Smooth value noise, rotated between octaves to break up the grid.
+function marbleField(seed){
+ const grid=new Float32Array(65536),floor=Math.floor;
+ let state=seed*13007;
+ for(let i=0;i<grid.length;i++){
+   state=(Math.imul(state,1664525)+1013904223)>>>0;
+   grid[i]=state/2147483648-1;
+ }
+ function noise(x,y){
+   const i=floor(x),j=floor(y),a=i&255,b=(i+1)&255,c=(j&255)<<8,d=((j+1)&255)<<8;
+   let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+   return (1-v)*(grid[c+a]*(1-u)+grid[c+b]*u)+v*(grid[d+a]*(1-u)+grid[d+b]*u);
+ }
+ return function layers(x,y,n){
+   let sum=0,amp=.6;
+   for(let j=0;j<n;j++){
+     sum+=amp*noise(x,y);
+     const t=1.69*x-1.21*y+41.7;
+     y=1.21*x+1.69*y+18.2;x=t;amp*=.51;
+   }
+   return sum;
+ };
+}
+// Keep the full-resolution canvas clean for export. The outgoing frame
+// is a temporary overlay, independent of the selected pattern and effects.
+const stage=$('stage'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let overlay,arrival,departure;
+function finishMotion(){
+ arrival?.cancel();departure?.cancel();overlay?.remove();
+ overlay=arrival=departure=null;
+}
+reduced.addEventListener?.('change',finishMotion);
+function transitionPreview(update,detail=false){
+ finishMotion();
+ if(!base||reduced.matches||!cv.animate){update();return}
+ const old=overlay=document.createElement('canvas');
+ old.width=cv.width;old.height=cv.height;
+ old.dataset.wide=cv.dataset.wide;
+ old.setAttribute('aria-hidden','true');
+ old.getContext('2d').drawImage(cv,0,0);
+ stage.append(old);
+ update();
+ const format=old.dataset.wide!==cv.dataset.wide;
+ const timing={duration:detail?175:format?430:320,easing:'cubic-bezier(.33,0,.2,1)'};
+ const fromGem=old.dataset.wide==='false';
+ departure=old.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:format&&fromGem?'scale(1.09)':'scale(1)'}],timing);
+ if(format)arrival=cv.animate([{opacity:0,transform:fromGem?'scale(1.035)':'scale(1.10)'},{opacity:1,transform:'scale(1)'}],timing);
+ departure.onfinish=()=>{if(overlay===old)finishMotion()};
+}
+function renderPixels({wide,W,H,seed,mode,palette}){
+ const {sin,cos,hypot,atan2,abs,floor,min,max}=Math,N=palette.length,S=seed*4.27;
+ let state=seed*917,rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
+ const field=mode===1?marbleField(seed):null;
+ let img=new ImageData(W,H),d=img.data;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+ let x=(i-W/2)/588,y=(j-H/2)/418+x*.14;
+ let k,l,white,h,t;
+ // The wallpaper continues the same facet field past the stone silhouette.
+ if(!wide || mode===0 || (i>=200 && i<1720 && j>=20 && j<1060)){
+ t=atan2(y,x);let r=hypot(x,y);
+ let f=1+.075*sin(3*t+S)+.05*cos(5*t-S)+.024*sin(9*t+2*S)+.015*sin(17*t)+.006*cos(43*t+S);
+ h=r/f+.003*sin(61*x+sin(28*y))+.002*sin(y*84+x*31)+.002*rand();
+ if(h>1&&!wide)continue;
+ if(mode===0||(mode===2&&h<=1)){
+ let a=1-h+.04*(1-h)*sin(7*t+S)*r+.009*sin(25*r+3*t)*r*(1-r);
+ if(wide&&mode===0)a=abs((a+5)%2-1);
+ let u=max(0,min(.9999,a))*N;k=floor(u);let v=u-k;
+ l=.97-.1*y+.06*sin(u*13)+.035*sin(u*65)+.035*sin(137*u+2*sin(41*u))+.085*(rand()-.5);
+ white=.13*Math.exp(-v*15)+.25*Math.exp(-v*100)+.19*Math.pow(max(0,cos(u*29+sin(u*11))),18);
+ if(v>.96)l*=.77;
+ if(!wide&&h>.965){l*=.56+rand()*.35;white*=.25}
+ if(!wide&&h>.938&&h<.95)white+=.46; }
+ }
+ if(mode===1){
+   // Fold pigment through two displacement fields, then thread calcite
+   // through the folds at two different scales.
+   const X=x*1.35,Y=y*.96;
+   const q=field(X+5,Y+8,5),r=field(X+17,Y-4,5);
+   const u=X+.85*q,v=Y+.88*r;
+   const w=field(u*1.5,v*1.5,7);
+   const flow=.62*v-.33*u+.82*w;
+   const mist=field(u*3+w,v*3+w,6);
+   const vein=abs(sin(6.1*flow+mist*.6+S));
+   const thread=abs(sin(10.3*flow+mist*2.9+q));
+   const tone=max(0,min(1,.59+.26*sin(flow*6+S)+.27*mist+.24*q-.46*Math.exp(-vein*6)));
+   const f=tone*(N-1),lo=floor(f),hi=min(lo+1,N-1),mix=f-lo;
+   const pale=.83*Math.exp(-vein*48)+.45*Math.exp(-thread*64)+.11*Math.exp(-thread*7);
+   const grain=1+.09*mist+.055*(rand()-.5);
+   const pos=4*(j*W+i);
+   for(let z=0;z<3;z++){
+     const pigment=palette[lo].rgb[z]*(1-mix)+palette[hi].rgb[z]*mix;
+     d[pos+z]=pigment*grain*(1-pale)+255*pale;
+   }
+   d[pos+3]=255;continue;
+ }
+ if(mode===2||mode===0&&h<.33+.025*sin(t*7)){
+ let scale=mode===2?3.7:23,X=x*scale,Y=y*scale,bx=floor(X),by=floor(Y),best=9,next=9,facet=0,id=0;
+ for(let m=bx-1;m<=bx+1;m++)for(let n=by-1;n<=by+1;n++){
+ let q=sin(m*127+n*313+S)*4321,w=sin(m*453+n*87-S)*3571,dx=X-m-(q-floor(q)),dy=Y-n-(w-floor(w)),p=dx*dx+dy*dy;
+ if(p<best){next=best;best=p;id=q-floor(q);facet=floor(atan2(dy,dx)*.955+id)}else next=min(next,p)}
+ let shine=sin(facet*34+id*21);k=mode===2?floor(id*N):min(N-1,floor((.35+id*.65)*N));
+ l=.79+shine*.25+id*.24;white=max(0,shine*.36)+.55*Math.exp(-65*(next-best))+.08*(h<=1?rand():((Math.imul(i,12345)^Math.imul(j,98765))&255)/256);
+ }
+ let pos=4*(j*W+i);for(let z=0;z<3;z++)d[pos+z]=palette[k].rgb[z]*l*(1-white)+255*white;d[pos+3]=255
+ }
+ return img;
+}
+// Render expensive textures outside the UI thread. Only the latest
+// request can replace the preview, even on rapid tab changes.
+let job=null,workerURL,requestId=0;
+const textures=new Map();
+function makeWorker(){
+ if(!workerURL){
+   const code=marbleField.toString()+'\n'+renderPixels.toString()+
+    '\nonmessage=e=>{const img=renderPixels(e.data);postMessage(img,[img.data.buffer])}';
+   workerURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ }
+ return new Worker(workerURL);
+}
+window.addEventListener('pagehide',()=>{if(workerURL)URL.revokeObjectURL(workerURL);workerURL=null});
+function draw(){
+ const wide=isWide(),W=wide?1920:1520,H=wide?1080:1040;
+
+ $('stone').setAttribute('aria-pressed',!wide);
+ $('wide').setAttribute('aria-pressed',wide);
+ $('artLabel').textContent=wide?'Wallpaper PNG · 1920 × 1080':'Transparent PNG';
+ $('exportTitle').textContent=wide?'Export wallpaper':'Export specimen';
+ if(!palette.length)return;
+ const id=++requestId;
+ job?.terminate();job=null;
+ const input={wide,W,H,seed,mode,palette};
+ const key=[seed,mode,wide,...palette.map(a=>a.rgb.join(','))].join(':');
+ function show(img){
+   if(id!==requestId)return;
+   job?.terminate();job=null;
+   textures.set(key,img);
+   if(textures.size>6)textures.delete(textures.keys().next().value);
+   stage.setAttribute('aria-busy','false');
+   $('exportBtn').disabled=false;
+   transitionPreview(()=>{
+ cv.setAttribute('data-wide',wide);
+ cv.setAttribute('aria-label',wide?'Edge-to-edge '+names[mode]+' wallpaper':'Gem illustration of the extracted palette');
+ cv.width=W;cv.height=H;
+
+     setArtwork(img);
+   });
+ }
+ if(textures.has(key)){show(textures.get(key));return}
+ stage.setAttribute('aria-busy','true');
+ $('exportBtn').disabled=true;
+ try{
+   job=makeWorker();
+   job.onmessage=e=>show(e.data);
+   job.onerror=e=>{e.preventDefault();if(id===requestId)show(renderPixels(input))};
+   job.postMessage(input);
+ }catch{show(renderPixels(input))}
+}
+function setArtwork(img){
+ // Keep the unadorned stone so switching sparkles never changes its texture.
+ base=img;
+ ctx.putImageData(base,0,0);
+ rememberShape();
+ scatterPoints();
+ decorate();
+}
+// Use a separate random stream. Choose the most isolated of several
+// interior candidates for each highlight, keeping its tips inside the stone.
+let sparkleSeed=1,latest=1;
+const recentShapes=[];
+function scatterPoints(){
+ let state=(Math.imul(seed,7919)+Math.imul(sparkleSeed,104729))>>>0;
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ const inside=(x,y)=>base.data[(y*cv.width+x)*4+3]===255;
+ points=[];
+ for(let n=0;n<144;n++){
+   const size=2.2+rand()**1.6*6.4,margin=Math.ceil(size*1.6)+10;
+   let best,score=-1;
+   for(let tries=0,valid=0;tries<400&&valid<7;tries++){
+     const x=26+Math.floor(rand()*(cv.width-52)),y=26+Math.floor(rand()*(cv.height-52));
+     if(!inside(x,y))continue;
+     let ok=true;
+     for(let j=0;j<12;j++){
+       const angle=j*Math.PI/6;
+       if(!inside(x+Math.round(margin*Math.cos(angle)),y+Math.round(margin*Math.sin(angle)))){ok=false;break}
+     }
+     if(!ok)continue;
+     valid++;
+     const gap=Math.min(300,...points.map(([a,b])=>Math.hypot(x-a,y-b)));
+     if(gap>score){best=[x,y,size];score=gap}
+   }
+   if(best)points.push(best);
+ }
+}
+$('scatter').onclick=()=>{if(!base||!selected)return;sparkleSeed++;scatterPoints();decorate()};
+function rememberShape(){
+ const thumb=document.createElement('canvas');
+ thumb.width=cv.width/10;thumb.height=cv.height/10;
+ thumb.getContext('2d').drawImage(cv,0,0,thumb.width,thumb.height);
+ const item={seed,mode,wide:isWide(),count:$('count').value,thumb};
+ const index=recentShapes.findIndex(v=>v.seed===seed);
+ if(index<0){recentShapes.unshift(item);recentShapes.splice(10)}
+ else recentShapes[index]=item;
+ $('serial').textContent='· '+String(seed).padStart(3,'0');
+ $('versions').replaceChildren();
+ for(const entry of recentShapes){
+   const b=document.createElement('button');
+   b.setAttribute('aria-pressed',entry.seed===seed);
+   b.setAttribute('aria-label','Shape '+entry.seed+', '+['Agate','Marble','Crystal'][entry.mode]+(entry.wide?' wallpaper':'')+', '+entry.count+' colours');
+   b.append(entry.thumb,'#'+String(entry.seed).padStart(3,'0'));
+   b.onclick=()=>{
+     toggleHistory(false);$('past').focus();
+     seed=entry.seed;mode=entry.mode;wallpaper=entry.wide;
+     buttons.forEach((v,i)=>v.setAttribute('aria-pressed',i===mode));
+     if($('count').value!==entry.count){$('count').value=entry.count;extract()}else draw();
+   };
+   $('versions').append(b);
+ }
+}
+function toggleHistory(open){
+ $('recent').hidden=!open;
+ $('past').setAttribute('aria-expanded',open);
+}
+$('past').onclick=()=>toggleHistory($('recent').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.actions'))toggleHistory(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('recent').hidden){toggleHistory(false);$('past').focus()}});
+const styles=[
+ ['Off',''],
+ ['Glint','M0 -15 Q0 0 10 0 Q0 0 0 15 Q0 0 -10 0 Q0 0 0 -15Z'],
+ ['Waves','M-14 -7C-4 -18 4 4 14 -7M-14 0C-4 -11 4 11 14 0M-14 7C-4 -4 4 18 14 7'],
+ ['Cracks','M6 -14L-2 -4L2 1L-6 14M-2 -4L-8 -3L-13 3M2 1L8 2L13 9'],
+ ['Burst','M0 -15 2 -5 10 -10 5 -2 15 0 5 2 10 10 2 5 0 15 -2 5 -10 10 -5 2 -15 0 -5 -2 -10 -10 -2 -5Z'],
+ ['Stardust','M-10 -6h.1 M3 -10h.1 M10 0h.1 M-2 2h.1 M-10 10h.1 M5 10h.1']
+];
+let base,points,selected=5;
+const amounts=styles.map(()=>100);
+const quantity=n=>Math.max(1,Math.round(n*amounts[selected]/100));
+const amount=$('amount');
+function syncAmount(){
+ amount.disabled=!selected;
+ amount.value=amounts[selected];
+ $('amountText').textContent=selected?amount.value+'%':'—';
+ amount.setAttribute('aria-valuetext',amount.value+'%');
+}
+let pendingFrame;
+amount.oninput=()=>{
+ amounts[selected]=Number(amount.value);
+ syncAmount();
+ cancelAnimationFrame(pendingFrame);
+ pendingFrame=requestAnimationFrame(decorate);
+};
+syncAmount();
+const choices=styles.map(([name,path],i)=>{
+ const b=document.createElement('button');
+ b.title=i?name:'Remove effects';
+ b.setAttribute('aria-label',i?name:'Effects off');
+ b.setAttribute('aria-pressed',i===selected);
+ b.innerHTML=i?'<svg width="22" height="22" viewBox="-16 -16 32 32" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" '+([2,3,5].includes(i)?'fill="none" stroke="currentColor" stroke-width="'+(i===5?4:2.1)+'"':'fill="currentColor"')+' d="'+path+'"/></svg>':'Off';
+ b.onclick=()=>{
+   if(selected===i)return;
+   selected=i;
+   syncAmount();
+   $('scatter').disabled=!i;
+   choices.forEach((item,j)=>item.setAttribute('aria-pressed',j===i));
+   transitionPreview(decorate,true);
+ };
+
+ return b;
+});
+for(const id of [5,1,2,3,4,0])$('sparkles').append(choices[id]);
+// Render texture details into a copy. Preserve the original alpha at every pixel.
+function renderDetail(){
+ const W=cv.width,H=cv.height;
+ const layer=ctx.createImageData(W,H),pixels=layer.data;
+ pixels.set(base.data);
+ let state=(seed*17383+sparkleSeed*39019+selected*9137)>>>0;
+ const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+ function dab(x,y,r,opacity,ink=255){
+   for(let j=Math.max(0,Math.floor(y-r));j<=Math.min(H-1,y+r);j++){
+     for(let i=Math.max(0,Math.floor(x-r));i<=Math.min(W-1,x+r);i++){
+       const p=(j*W+i)*4;
+       if(!pixels[p+3])continue;
+       const a=opacity*Math.max(0,Math.min(1,r+.5-Math.hypot(i-x,j-y)));
+       for(let c=0;c<3;c++)pixels[p+c]+=(ink-pixels[p+c])*a;
+     }
+   }
+ }
+ function stroke(x,y,dx,dy,r,opacity,split){
+   const steps=Math.ceil(Math.hypot(dx,dy));
+   for(let i=0;i<steps;i++){
+     const x1=x+dx*i/steps,y1=y+dy*i/steps;
+     if(split)dab(x1+.85,y1+.95,r+.26,opacity*.66,17);
+     dab(x1,y1,r,opacity);
+   }
+ }
+ if(selected===5){
+   // A scattering of pinpoints, with a few brighter specks.
+   for(let i=0;i<quantity(W*H/2400);i++){
+     const x=rand()*W,y=rand()*H,r=.58+2.55*rand()**3;
+     if(r>2.65)dab(x,y,r*1.85,.13);
+     dab(x,y,r,.44+rand()*.56);
+   }
+ }else if(selected===2){
+   // Continuous curves share a changing phase, with the outer ones
+   // bending less so they reach both sides without running off the frame.
+   const count=quantity(24),phase=rand()*6.28,shift=rand()*6.28;
+   const cycles=1.05+rand()*.65;
+   for(let i=0;i<count;i++){
+     const v=(i+.5+(rand()-.5)*.45)/count;
+     const strength=Math.sin(v*Math.PI),radius=.48+rand()*.39,opacity=.39+rand()*.42;
+     for(let x=0;x<W;x++){
+       const t=x/W*Math.PI*2;
+       const bend=.117*Math.sin(t*cycles+phase+v*3.1)
+          +.045*Math.sin(t*2.7+shift-v*3.7)+.018*Math.sin(t*4.4+phase+v*5);
+       const y=H*(v+strength*bend);
+       dab(x,y,radius,opacity);
+       dab(x+.5,y,radius*.82,opacity*.55);
+     }
+   }
+ }else{
+   function fracture(x,y,angle,n,r,branch){
+     for(let i=0;i<n;i++){
+       const theta=angle+(rand()-.5)*1.45,len=5+rand()*14;
+       const dx=len*Math.cos(theta),dy=len*Math.sin(theta);
+       stroke(x,y,dx,dy,r*(1-.65*i/n),.72,true);
+       x+=dx;y+=dy;
+       angle+=(rand()-.5)*.51;
+       if(branch&&rand()<.16)fracture(x,y,angle+(rand()<.5?-1:1)*1.02,3+Math.floor(rand()*5),.46,false);
+     }
+   }
+   for(const [x,y] of points.slice(0,quantity(25))){
+     const angle=rand()*Math.PI*2;
+     fracture(x,y,angle,7+Math.floor(rand()*10),.79,true);
+     fracture(x,y,angle+Math.PI,6+Math.floor(rand()*8),.68,true);
+   }
+ }
+ ctx.putImageData(layer,0,0);
+}
+function decorate(){
+ if(!base)return;
+ if([2,3,5].includes(selected))return renderDetail();
+ ctx.putImageData(base,0,0);
+ if(!selected)return;
+ const path=new Path2D(styles[selected][1]);
+ for(const [x,y,size] of points.slice(0,quantity(72))){
+   ctx.save();
+   ctx.translate(x,y);
+   ctx.scale(size/10,size/10);
+   ctx.fillStyle='#fffeed';
+   ctx.globalAlpha=.48+size*.06;
+   ctx.fill(path);
+   ctx.restore();
+ }
+}
+const illustrations=[
+ ['Poppy cliffs','Warm'],['Maple fox','Warm'],['Sunflower hills','Warm'],['Coral lagoon','Pastel'],
+ ['Lantern dusk','Warm'],['Red canyon','Earth'],['Lemon grove','Warm'],['Peony flight','Warm'],
+ ['Dune hare','Earth'],['Vineyard dusk','Dark'],['Emerald falls','Green'],['Turtle bay','Blue'],
+ ['Cobalt peak','Blue'],['Wisteria','Pastel'],['Deep glow','Blue'],['Bamboo mist','Green'],
+ ['Meadow frog','Green'],['Star lake','Dark'],['Amethyst','Dark'],['Glacier blue','Blue'],
+ ['Cherry mist','Pastel'],['Lilac moon','Pastel'],['Silver peaks','Earth'],['Pearl shore','Earth'],
+ ['Golden crescent','Dark'],['Twilight caps','Dark'],['Northern lights','Green'],['Candy tide','Pastel'],
+ ['Rain heron','Blue'],['Woodland fawn','Earth']
+];
+const assets=Array.from({length:30},(_,i)=>'gallery/'+i+'.jpg');
+let currentArt=-1;
+const library=$('gallery'),tiles=$('tiles');
+function buildGallery(){
+ const cards=[];
+ const filters=['All','Green','Blue','Warm','Pastel','Earth','Dark'].map((group,i)=>{
+   const b=document.createElement('button');
+   b.textContent=i?group:'All 30';
+   b.setAttribute('aria-pressed',!i);
+   b.onclick=()=>{
+     filters.forEach(x=>x.setAttribute('aria-pressed',x===b));
+     cards.forEach(x=>x.hidden=i!==0&&x.dataset.group!==group);
+     tiles.scrollTop=0;
+   };
+   $('filters').append(b);return b;
+ });
+ for(const index of [10,1,21,11,24,7,16,5,12,23,4,13,26,2,20,14,29,18,3,15,0,19,25,6,28,8,17,27,22,9]){
+   const [title,group]=illustrations[index];
+   const button=document.createElement('button'),image=new Image(),label=document.createElement('span'),strip=document.createElement('i');
+   image.alt='';label.textContent=title;button.dataset.group=group;button.dataset.index=index;
+   button.disabled=true;
+   image.onload=()=>{
+     for(const colour of coloursOf(image,5,24)){
+       const chip=document.createElement('b');
+       chip.style.background='rgb('+colour.rgb.map(Math.round).join(',')+')';
+       strip.append(chip);
+     }
+     button.disabled=false;
+   };
+   image.src=assets[index];
+   button.append(image,label,strip);
+   button.onclick=()=>{
+     library.close();
+     if(currentArt===index)return;
+     currentArt=index;pic.alt=title;pic.src=image.src;
+   };
+   cards.push(button);tiles.append(button);
+ }
+}
+$('browse').onclick=()=>{
+ if(!tiles.childElementCount)buildGallery();
+ for(const button of tiles.children)button.setAttribute('aria-pressed',+button.dataset.index===currentArt);
+ library.showModal();
+};
+library.onclick=e=>{
+ const r=library.getBoundingClientRect();
+ if(e.target===library&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))library.close();
+};
+function resetSample(){currentArt=-1;pic.alt='White cat overlooking a misty mountain lake';pic.src=sample}
+pic.onload=()=>{recentShapes.length=0;latest=seed=sparkleSeed=1;toggleHistory(false);extract()};$('reset').onclick=resetSample;
+function loadFile(file){if(!file)return;if(!/^image\/(png|jpeg|webp|avif)$/.test(file.type))return tell('Try a JPEG, PNG, WebP or AVIF.');
+ let reader=new FileReader();reader.onload=()=>{let image=new Image();image.onload=()=>{currentArt=-1;pic.alt='Selected image';pic.src=image.src};image.onerror=()=>tell('Unable to read image');image.src=reader.result};reader.readAsDataURL(file)}
+$('upload').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+document.ondragover=e=>e.preventDefault();document.ondrop=e=>{e.preventDefault();loadFile(e.dataTransfer.files[0])};document.onpaste=e=>loadFile(e.clipboardData.files[0]);
+const buttons=names.map(name=>[...$('modes').children].find(button=>button.textContent===name));buttons.forEach((b,i)=>b.onclick=()=>{if(mode===i)return;mode=i;buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('shuffle').onclick=()=>{if(!base)return;toggleHistory(false);seed=++latest;draw()};
+function download(c,name){let link=document.createElement('a');link.download='strata-'+name+'.png';link.href=c.toDataURL();link.click();$('savebox').close()}
+$('css').onclick=()=>copy(':root {\n'+palette.map((a,i)=>'  --strata-'+(i+1)+': '+a.hex+';').join('\n')+'\n}');
+$('card').onclick=()=>{let c=document.createElement('canvas');c.width=cv.width;c.height=cv.height+230;let g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).getPropertyValue('--paper').trim();g.fillRect(0,0,c.width,c.height);g.drawImage(cv,0,0);let w=(cv.width-120)/palette.length;g.font='28px '+getComputedStyle(document.body).getPropertyValue('--mono').trim();palette.forEach((a,i)=>{g.fillStyle=a.hex;g.fillRect(60+i*w,cv.height+20,w,100);g.fillStyle=getComputedStyle(document.body).getPropertyValue('--ink').trim();g.fillText(a.hex,60+i*w,cv.height+170)});download(c,'palette')};
+resetSample()
+</script></html>
